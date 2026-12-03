@@ -743,6 +743,15 @@
   .cslider:hover .cs-thumb, .cslider:focus .cs-thumb { border-color: var(--accent-deep); }
   .cslider:focus { outline: none; }
   .cslider:focus-visible .cs-thumb { box-shadow: 0 0 0 4px var(--accent-soft), 0 2px 6px rgba(0,0,0,0.35); }
+
+  /* ===== polished CTA ===== */
+  .cta-eyebrow { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 11.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--hero-soft); background: var(--hero-card); border: 1px solid var(--hero-line); padding: 7px 14px; border-radius: 100px; margin-bottom: 22px; }
+  .cta-eyebrow .dot { width: 7px; height: 7px; border-radius: 50%; background: #5ee0a0; box-shadow: 0 0 0 4px rgba(94,224,160,0.18); }
+  .cta .hero-cta { margin-top: 30px; gap: 14px; }
+  .cta-agents { display: inline-flex; align-items: center; gap: 10px; margin: 30px auto 0; padding: 10px 18px; background: var(--hero-card); border: 1px solid var(--hero-line); border-radius: 100px; color: var(--hero-soft); font-size: 14px; max-width: 92%; }
+  .cta-agents .ca-ic { display: inline-grid; place-items: center; color: #9ec0f2; flex: none; }
+  .cta-agents a { color: #9ec0f2; font-weight: 600; }
+  @media (max-width: 520px) { .cta-agents { align-items: flex-start; text-align: left; font-size: 13px; line-height: 1.45; } }
 </style>
 
 <!-- ============ NAV ============ -->
@@ -1153,13 +1162,14 @@
 <!-- ============ CTA ============ -->
 <section class="cta">
   <div class="wrap">
+    <span class="cta-eyebrow"><span class="dot"></span> Ready when you are</span>
     <h2>Get your agency out of the group chat.</h2>
     <p>Register today, get activated, approve your team — and run every deal from one place.</p>
     <div class="hero-cta">
       <a class="btn btn-lg btn-on-dark" href="https://stategen.app/signup/company" target="_blank" rel="noopener">Register your agency →</a>
       <a class="btn btn-lg btn-outline-dark" href="#product">Replay the tour</a>
     </div>
-    <p class="hero-note">Agents can join at <a href="https://stategen.app/signup/agent" target="_blank" rel="noopener">signup/agent</a> — your manager approves you in.</p>
+    <div class="cta-agents"><span class="ca-ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span><span>Agents join at <a href="https://stategen.app/signup/agent" target="_blank" rel="noopener">signup/agent</a> — a manager approves them in.</span></div>
   </div>
 </section>
 
@@ -1188,6 +1198,7 @@
     <div class="foot-links">
       <div class="foot-col"><h6>Product</h6><a href="#product">Overview</a><a href="#features">Features</a><a href="#how">How it works</a><a href="#plans">Plans</a></div>
       <div class="foot-col"><h6>Get started</h6><a href="https://stategen.app/signup/company" target="_blank" rel="noopener">Register agency ↗</a><a href="https://stategen.app/signup/agent" target="_blank" rel="noopener">Agent sign up ↗</a><a href="#how">How it works</a></div>
+      <div class="foot-col"><h6>Legal</h6><a href="https://stategen.app/terms" target="_blank" rel="noopener">Terms of Service</a><a href="https://stategen.app/privacy" target="_blank" rel="noopener">Privacy Policy</a><a href="https://stategen.app/cookie-policy" target="_blank" rel="noopener">Cookie Policy</a><a href="https://stategen.app/refund-policy" target="_blank" rel="noopener">Refund Policy</a></div>
     </div>
   </div>
   <div class="wrap foot-bottom"><span>© 2026 StateGen. Built for real estate professionals.</span><span>stategen.app</span></div>
