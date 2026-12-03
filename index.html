@@ -1,6 +1,7 @@
+<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>StateGen — Contact</title>
+<title>StateGen — CRM for real estate agencies</title>
 <meta name="description" content="StateGen is the CRM built for real estate agencies. Client-property matching, a visual deal pipeline, and automated WhatsApp reminders in one place.">
 
 <style>
@@ -68,7 +69,7 @@
 
   /* ============ BASE ============ */
   * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; overflow-x: hidden; max-width: 100%; }
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; overflow-x: clip; max-width: 100%; }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
     * { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
@@ -86,7 +87,7 @@
   .tnum { font-variant-numeric: tabular-nums; }
 
   /* ============ NAV ============ */
-  .nav { position: sticky; top: 0; z-index: 50; background: color-mix(in srgb, var(--ground) 82%, transparent); backdrop-filter: saturate(140%) blur(14px); -webkit-backdrop-filter: saturate(140%) blur(14px); border-bottom: 1px solid transparent; transition: border-color 0.3s, background 0.3s; }
+  .nav { position: fixed; top: 0; left: 0; right: 0; width: 100%; z-index: 50; background: color-mix(in srgb, var(--ground) 92%, transparent); backdrop-filter: saturate(140%) blur(14px); -webkit-backdrop-filter: saturate(140%) blur(14px); border-bottom: 1px solid transparent; transition: border-color 0.3s, background 0.3s; }
   .nav.scrolled { border-bottom-color: var(--line); }
   .nav-inner { display: flex; align-items: center; justify-content: space-between; height: 66px; }
   .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; color: var(--ink); letter-spacing: -0.02em; font-size: 18px; }
@@ -471,9 +472,9 @@
     * { cursor: none !important; }
     .cursor-dot, .cursor-ring { position: fixed; top: 0; left: 0; border-radius: 50%; pointer-events: none; z-index: 9999; opacity: 0; transform: translate(-50%, -50%); }
     .cursor-dot { width: 7px; height: 7px; background: #5e8fd6; box-shadow: 0 0 0 1.5px rgba(255,255,255,0.35); transition: opacity 0.25s; }
-    .cursor-ring { width: 32px; height: 32px; border: 1.5px solid rgba(94,143,214,0.7); transition: width 0.2s ease, height 0.2s ease, border-color 0.2s ease, background-color 0.2s ease, opacity 0.25s; }
-    .cursor-ring.hover { width: 52px; height: 52px; border-color: #5e8fd6; background: rgba(94,143,214,0.12); }
-    .cursor-ring.down { width: 24px; height: 24px; border-color: #3f6fbc; }
+    .cursor-ring { width: 32px; height: 32px; border: 1.5px solid rgba(94,143,214,0.7); transition: width 0.2s ease, height 0.2s ease, opacity 0.25s; }
+    .cursor-ring.hover { width: 52px; height: 52px; border-color: #d9663f; background: rgba(217,102,63,0.14); }
+    .cursor-ring.down { width: 24px; height: 24px; border-color: #b8502e; }
     body.cursor-on .cursor-dot, body.cursor-on .cursor-ring { opacity: 1; }
   }
 
@@ -641,6 +642,109 @@
   }
 </style>
 
+<style id="dash-shell-css">
+  /* ===== DASHBOARD SHELL ===== */
+  .nav-inner { gap: 14px; }
+  .dash-nav { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
+  .dash-tabs { display: flex; align-items: center; gap: 3px; overflow-x: auto; scrollbar-width: none; -ms-overflow-style: none; flex: 1; min-width: 0; padding: 2px; }
+  .dash-tabs::-webkit-scrollbar { display: none; }
+  .dash-tab { flex: none; font: 600 13.5px/1 var(--font-sans); color: var(--ink-mute); background: transparent; border: 1px solid transparent; border-radius: 100px; padding: 8px 14px; cursor: pointer; white-space: nowrap; transition: color .18s, background .18s, border-color .18s; }
+  .dash-tab:hover { color: var(--ink); background: var(--surface-2); }
+  .dash-tab.active { color: #fff; background: var(--accent-deep); border-color: var(--accent-deep); box-shadow: var(--shadow-sm); }
+  .nav-ctas { display: flex; align-items: center; gap: 8px; flex: none; }
+  .nav-ctas .btn { padding: 8px 15px; font-size: 13.5px; line-height: 1; border-radius: 100px; }
+  .btn-nav-ghost { color: var(--ink-soft); border: 1px solid var(--line); background: var(--surface); font-weight: 600; }
+  .btn-nav-ghost:hover { border-color: var(--accent); color: var(--accent-deep); }
+  .btn-nav-primary { color: #fff; background: var(--accent-deep); font-weight: 700; }
+  .btn-nav-primary:hover { filter: brightness(1.06); }
+  .theme-toggle { flex: none; }
+
+  /* views */
+  .view-host { position: relative; padding-top: 66px; }  /* clear the fixed top nav */
+  .view { display: none; }
+  .view.active { display: block; animation: viewFade .45s cubic-bezier(.2,.7,.2,1); }
+  @keyframes viewFade { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .view.active { animation: none; } }
+
+  /* section rail (between views, at the end of the content area) */
+  .section-rail { border-top: 1px solid var(--line); background: var(--surface); }
+  .rail-inner { max-width: var(--maxw); margin: 0 auto; padding: 20px 24px 26px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .rail-btn { display: flex; align-items: center; background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 10px 16px; cursor: pointer; color: var(--ink); font-family: var(--font-sans); transition: border-color .18s, transform .18s; }
+  .rail-btn:hover { border-color: var(--accent); transform: translateY(-1px); }
+  .rail-btn .rb-dir { font: 700 10px/1.4 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-mute); display: block; }
+  .rail-btn .rb-lbl { font-weight: 700; font-size: 14px; }
+  .rail-btn.next { margin-left: auto; text-align: right; }
+  .rail-dots { display: flex; gap: 7px; align-items: center; }
+  .rail-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--line); cursor: pointer; transition: background .2s, transform .2s; }
+  .rail-dot:hover { background: var(--ink-mute); }
+  .rail-dot.on { background: var(--accent-deep); transform: scale(1.3); }
+  .rail-ctas { display: flex; gap: 10px; width: 100%; justify-content: center; margin-top: 2px; padding-top: 18px; border-top: 1px dashed var(--line); }
+  .rail-ctas .btn { border-radius: 100px; padding: 10px 20px; font-size: 14px; }
+
+  /* contact view */
+  .cxt-wrap { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 10px; }
+  .cxt-card { text-align: center; padding: 32px 22px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); transition: border-color .2s, transform .2s, box-shadow .2s; text-decoration: none; display: block; }
+  .cxt-card:hover { border-color: var(--accent); transform: translateY(-3px); box-shadow: var(--shadow-md); }
+  .cxt-ic { width: 54px; height: 54px; border-radius: 15px; display: grid; place-items: center; margin: 0 auto 15px; background: var(--accent-soft); color: var(--accent-deep); }
+  .cxt-ic.wa { background: rgba(37,211,102,0.14); color: #1faa52; }
+  .cxt-card h3 { font-size: 17px; margin-bottom: 4px; color: var(--ink); }
+  .cxt-card .cxt-sub { font-size: 13px; color: var(--ink-mute); }
+  .cxt-card .cxt-val { font: 600 15px/1.3 var(--font-mono); color: var(--ink); margin-top: 10px; word-break: break-word; }
+  @media (max-width: 820px) { .cxt-wrap { grid-template-columns: 1fr; } }
+
+  @media (max-width: 680px) {
+    .nav-ctas .btn-nav-ghost { display: none; }
+    .rail-btn.next { margin-left: 0; }
+    .rail-inner { gap: 10px; }
+  }
+
+  /* keep the custom dot+ring cursor, kill the OS hand on native controls, tint orange over clickables */
+  input[type="range"], input[type="range"]:hover, input[type="range"]:active, input[type="range"]:focus,
+  input[type="range"]::-webkit-slider-runnable-track, input[type="range"]::-webkit-slider-thumb,
+  input[type="range"]::-webkit-slider-thumb:hover, input[type="range"]::-webkit-slider-thumb:active,
+  input[type="range"]::-moz-range-track, input[type="range"]::-moz-range-thumb { cursor: none !important; }
+  .cursor-dot.hover { background: #d9663f !important; box-shadow: 0 0 0 1.5px rgba(255,255,255,0.5) !important; }
+  .cursor-ring.hover { border-color: #d9663f !important; background: rgba(217,102,63,0.14) !important; }
+  .cursor-ring.down { border-color: #b8502e !important; }
+
+  /* ===== HAMBURGER IN THE TOP BAR + DRAWER ===== */
+  /* bare hamburger, no box, no bigger than the logo, sitting close to it */
+  .nav-burger { flex: none; display: inline-flex; flex-direction: column; justify-content: center; gap: 4px; width: 21px; height: 24px; padding: 0; border: none; background: transparent; cursor: pointer; margin-left: -6px; }
+  .nav-burger i { display: block; height: 2px; width: 100%; border-radius: 2px; background: var(--ink-soft); transition: transform .25s ease, opacity .2s ease, background .2s; }
+  .nav-burger:hover i { background: var(--accent-deep); }
+  body.drawer-open .nav-burger i:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+  body.drawer-open .nav-burger i:nth-child(2) { opacity: 0; }
+  body.drawer-open .nav-burger i:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+
+  /* condensed bar: once scrolled, the bar disappears and ONLY the bare hamburger stays, flush left */
+  .nav.min { background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; border-bottom-color: transparent; pointer-events: none; }
+  .nav.min .nav-burger { pointer-events: auto; margin-left: 0; width: 34px; height: 34px; padding: 9px 7px; background: var(--surface); border: 1px solid var(--line); border-radius: 9px; box-shadow: var(--shadow-md); }
+  .nav.min .brand { display: none; }
+  .nav.min .dash-nav { opacity: 0; visibility: hidden; transition: opacity .2s, visibility .2s; }
+
+  .side-drawer { position: fixed; top: 0; left: 0; height: 100%; width: 266px; max-width: 82vw; background: var(--surface); border-right: 1px solid var(--line); box-shadow: var(--shadow-lg); z-index: 70; transform: translateX(-104%); transition: transform .32s cubic-bezier(.2,.7,.2,1); display: flex; flex-direction: column; padding: 22px 18px; }
+  body.drawer-open .side-drawer { transform: none; }
+  .sd-head { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 18px; color: var(--ink); padding: 2px 6px 16px; border-bottom: 1px solid var(--line-soft); }
+  .sd-nav { display: flex; flex-direction: column; gap: 2px; margin-top: 14px; flex: 1; }
+  .sd-item { text-align: left; font: 600 15px/1 var(--font-sans); color: var(--ink-soft); background: transparent; border: none; border-radius: 10px; padding: 13px 14px; cursor: pointer; transition: background .15s, color .15s; }
+  .sd-item:hover { background: var(--surface-2); color: var(--ink); }
+  .sd-item.active { background: var(--accent-soft); color: var(--accent-deep); font-weight: 700; }
+  .sd-foot { display: flex; flex-direction: column; gap: 9px; padding-top: 16px; border-top: 1px solid var(--line-soft); }
+  .sd-foot .btn { width: 100%; border-radius: 100px; padding: 11px; font-size: 14px; }
+  .side-backdrop { position: fixed; inset: 0; background: rgba(6,15,34,0.45); opacity: 0; visibility: hidden; transition: opacity .3s, visibility .3s; z-index: 65; }
+  body.drawer-open .side-backdrop { opacity: 1; visibility: visible; }
+
+  /* ===== CUSTOM SLIDERS (replace native range inputs; no native drag-hand) ===== */
+  .cslider { position: relative; width: 100%; height: 20px; display: flex; align-items: center; cursor: none; touch-action: none; user-select: none; -webkit-user-select: none; }
+  .cslider .cs-track { position: relative; width: 100%; height: 5px; border-radius: 100px; background: var(--line); cursor: none; }
+  .demo .cslider .cs-track, .hero .cslider .cs-track { background: rgba(255,255,255,0.18); }
+  .cslider .cs-fill { position: absolute; left: 0; top: 0; height: 100%; border-radius: 100px; background: var(--accent); pointer-events: none; }
+  .cslider .cs-thumb { position: absolute; top: 50%; left: 0; width: 18px; height: 18px; border-radius: 50%; background: #fff; border: 3px solid var(--accent); box-shadow: 0 2px 6px rgba(0,0,0,0.35); transform: translate(-50%, -50%); pointer-events: none; cursor: none; transition: border-color .15s; }
+  .cslider:hover .cs-thumb, .cslider:focus .cs-thumb { border-color: var(--accent-deep); }
+  .cslider:focus { outline: none; }
+  .cslider:focus-visible .cs-thumb { box-shadow: 0 0 0 4px var(--accent-soft), 0 2px 6px rgba(0,0,0,0.35); }
+</style>
+
 <!-- ============ NAV ============ -->
 <nav class="nav" id="nav">
   <div class="wrap nav-inner">
@@ -650,23 +754,53 @@
         <path d="M9 21V13l7-4 7 4v8" stroke="#fff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
         <path d="M13 21v-4h6v4" stroke="#9ec0f2" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
       </svg>
-      StateGen
+      <span class="brand-txt">StateGen</span>
     </a>
-    <div class="nav-links">
-      <a class="navlink" href="#product">Product</a>
-      <a class="navlink" href="#features">Features</a>
-      <a class="navlink" href="#security">Security</a>
-      <a class="navlink" href="#contact">Contact</a>
-      <a class="navlink" href="#plans">Plans</a>
-      <button class="theme-toggle" id="themeBtn" aria-label="Toggle color theme" title="Toggle theme">
-        <svg id="themeIcon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></svg>
-      </button>
+    <button class="nav-burger" id="navBurger" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="sideDrawer"><i></i><i></i><i></i></button>
+    <div class="dash-nav">
+      <div class="dash-tabs" id="dashTabs">
+        <button class="dash-tab active" data-go="overview" type="button">Overview</button>
+        <button class="dash-tab" data-go="product" type="button">Product</button>
+        <button class="dash-tab" data-go="features" type="button">Features</button>
+        <button class="dash-tab" data-go="how" type="button">How it works</button>
+        <button class="dash-tab" data-go="security" type="button">Security</button>
+        <button class="dash-tab" data-go="plans" type="button">Plans</button>
+        <button class="dash-tab" data-go="contact" type="button">Contact</button>
+      </div>
+      <div class="nav-ctas">
+        <a class="btn btn-nav-ghost" data-go="contact" href="#contact">Contact us</a>
+        <a class="btn btn-nav-primary" href="https://stategen.app/signup/company" target="_blank" rel="noopener">Register</a>
+        <button class="theme-toggle" id="themeBtn" aria-label="Toggle color theme" title="Toggle theme">
+          <svg id="themeIcon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></svg>
+        </button>
+      </div>
     </div>
   </div>
 </nav>
 
+<!-- nav drawer (opened by the burger in the top bar) -->
+<aside class="side-drawer" id="sideDrawer" aria-label="Sections">
+  <div class="sd-head"><svg width="22" height="22" viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect x="2" y="2" width="28" height="28" rx="7" fill="#3f6fbc"/><path d="M9 21V13l7-4 7 4v8" stroke="#fff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M13 21v-4h6v4" stroke="#9ec0f2" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg> StateGen</div>
+  <nav class="sd-nav">
+    <button class="sd-item" data-go="overview" type="button">Overview</button>
+    <button class="sd-item" data-go="product" type="button">Product</button>
+    <button class="sd-item" data-go="features" type="button">Features</button>
+    <button class="sd-item" data-go="how" type="button">How it works</button>
+    <button class="sd-item" data-go="security" type="button">Security</button>
+    <button class="sd-item" data-go="plans" type="button">Plans</button>
+    <button class="sd-item" data-go="contact" type="button">Contact</button>
+  </nav>
+  <div class="sd-foot">
+    <a class="btn btn-nav-primary" href="https://stategen.app/signup/company" target="_blank" rel="noopener">Register your agency</a>
+    <a class="btn btn-nav-ghost" data-go="contact" href="#contact">Contact us</a>
+  </div>
+</aside>
+<div class="side-backdrop" id="sideBackdrop"></div>
+
 <span id="top"></span>
 
+<main class="view-host" id="viewHost">
+<div class="view active" data-view="overview" id="v-overview">
 <!-- ============ HERO ============ -->
 <header class="hero">
   <div class="wrap">
@@ -677,7 +811,7 @@
         <p class="hero-sub">StateGen is the CRM that runs your whole agency — client-property matching, a live deal pipeline, and automatic WhatsApp follow-ups. One platform. Your entire team.</p>
         <div class="hero-cta">
           <a class="btn btn-lg btn-on-dark" href="#product">See it in action →</a>
-          <a class="btn btn-lg btn-outline-dark" href="https://wa.me/96181056376?text=Hi%20StateGen!%20I%20saw%20your%20page%20on%20Instagram%20and%20I%20want%20to%20know%20more%20about%20your%20CRM." target="_blank" rel="noopener">Contact us</a>
+          <a class="btn btn-lg btn-outline-dark" href="#how">How it works</a>
         </div>
         <p class="hero-note">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
@@ -759,6 +893,8 @@
   </div>
 </section>
 
+</div>
+<div class="view" data-view="product" id="v-product">
 <!-- ============ SHOWCASE ============ -->
 <section class="band showcase" id="product">
   <div class="wrap">
@@ -865,6 +1001,8 @@
   </div>
 </section>
 
+</div>
+<div class="view" data-view="features" id="v-features">
 <!-- ============ FEATURES ============ -->
 <section class="band features" id="features">
   <div class="wrap">
@@ -901,36 +1039,16 @@
   </div>
 </section>
 
+</div>
+<div class="view" data-view="how" id="v-how">
 <!-- ============ HOW ============ -->
-<section class="band contact" id="contact">
+<section class="band how" id="how">
   <div class="wrap">
-    <div class="band-head center reveal">
-      <span class="eyebrow">Get in touch</span>
-      <h2>Let's set up your agency.</h2>
-      <p>Message us on WhatsApp or send an email — we'll answer your questions and get you activated.</p>
-    </div>
-    <div class="contact-grid">
-      <a class="contact-card wa reveal d1" href="https://wa.me/96181056376?text=Hi%20StateGen!%20I%20saw%20your%20page%20on%20Instagram%20and%20I%20want%20to%20know%20more%20about%20your%20CRM." target="_blank" rel="noopener">
-        <span class="cc-ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2Zm0 1.8c2.16 0 4.19.84 5.72 2.37a8.06 8.06 0 0 1 2.37 5.73c0 4.46-3.63 8.09-8.1 8.09h-.01a8.1 8.1 0 0 1-4.12-1.13l-.29-.17-3.06.8.82-2.98-.19-.31a8.07 8.07 0 0 1-1.24-4.3c0-4.46 3.63-8.09 8.1-8.09Zm-2.79 4.35c-.13 0-.34.05-.52.24-.18.19-.69.67-.69 1.63 0 .96.7 1.89.8 2.02.1.13 1.37 2.24 3.4 3.06 1.69.68 2.03.55 2.4.51.37-.03 1.19-.48 1.36-.95.17-.47.17-.87.12-.95-.05-.08-.18-.13-.37-.23-.19-.1-1.14-.56-1.31-.62-.18-.06-.31-.1-.44.1-.13.19-.5.62-.61.75-.11.13-.23.15-.42.05-.19-.1-.8-.29-1.53-.94-.57-.5-.95-1.13-1.06-1.32-.11-.19-.01-.29.08-.39.09-.09.19-.23.29-.34.1-.11.13-.19.19-.32.06-.13.03-.24-.02-.34-.05-.1-.44-1.08-.61-1.48-.16-.38-.32-.33-.44-.34h-.38Z"/></svg></span>
-        <h3>WhatsApp us</h3>
-        <p>The fastest way to reach us — tap to open a chat with our team right now.</p>
-        <span class="cc-val">+961 81 056 376</span>
-        <span class="cc-cta">Open WhatsApp chat →</span>
-      </a>
-      <a class="contact-card wa reveal d2" href="https://wa.me/96170762304?text=Hi%20StateGen!%20I%20saw%20your%20page%20on%20Instagram%20and%20I%20want%20to%20know%20more%20about%20your%20CRM." target="_blank" rel="noopener">
-        <span class="cc-ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2Zm0 1.8c2.16 0 4.19.84 5.72 2.37a8.06 8.06 0 0 1 2.37 5.73c0 4.46-3.63 8.09-8.1 8.09h-.01a8.1 8.1 0 0 1-4.12-1.13l-.29-.17-3.06.8.82-2.98-.19-.31a8.07 8.07 0 0 1-1.24-4.3c0-4.46 3.63-8.09 8.1-8.09Zm-2.79 4.35c-.13 0-.34.05-.52.24-.18.19-.69.67-.69 1.63 0 .96.7 1.89.8 2.02.1.13 1.37 2.24 3.4 3.06 1.69.68 2.03.55 2.4.51.37-.03 1.19-.48 1.36-.95.17-.47.17-.87.12-.95-.05-.08-.18-.13-.37-.23-.19-.1-1.14-.56-1.31-.62-.18-.06-.31-.1-.44.1-.13.19-.5.62-.61.75-.11.13-.23.15-.42.05-.19-.1-.8-.29-1.53-.94-.57-.5-.95-1.13-1.06-1.32-.11-.19-.01-.29.08-.39.09-.09.19-.23.29-.34.1-.11.13-.19.19-.32.06-.13.03-.24-.02-.34-.05-.1-.44-1.08-.61-1.48-.16-.38-.32-.33-.44-.34h-.38Z"/></svg></span>
-        <h3>WhatsApp — 2nd line</h3>
-        <p>Prefer our other number? Tap to chat with us on WhatsApp here too.</p>
-        <span class="cc-val">+961 70 762 304</span>
-        <span class="cc-cta">Open WhatsApp chat →</span>
-      </a>
-      <a class="contact-card em reveal d3" href="mailto:stategen0@gmail.com?subject=Interested%20in%20StateGen&amp;body=Hi%20StateGen%2C%20I%20saw%20your%20page%20on%20Instagram%20and%20I%20want%20to%20know%20more%20about%20your%20CRM.">
-        <span class="cc-ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-        <h3>Email us</h3>
-        <p>Prefer email? Send us a note with your agency details and we'll reply shortly.</p>
-        <span class="cc-val">stategen0@gmail.com</span>
-        <span class="cc-cta">Send an email →</span>
-      </a>
+    <div class="band-head center reveal"><span class="eyebrow">Getting started</span><h2>Your agency is live in three steps.</h2></div>
+    <div class="steps">
+      <div class="step reveal d1"><div class="s-num">1</div><h3>Register your agency</h3><p>Sign up as the owner at <a href="https://stategenapp.vercel.app/signup/company" target="_blank" rel="noopener">signup/company</a>. Your account is created under your agency — ready to activate.</p></div>
+      <div class="step reveal d2"><div class="s-num">2</div><h3>Get activated</h3><p>Choose your plan and we activate your account with an expiry date. Renewal reminders arrive automatically 3 days before and on the day.</p></div>
+      <div class="step reveal d3"><div class="s-num">3</div><h3>Approve your team</h3><p>Agents sign up under your agency; you approve or reject each one. Once they're in, the whole team is working from the same board.</p></div>
     </div>
   </div>
 </section>
@@ -970,6 +1088,8 @@
   </div>
 </section>
 
+</div>
+<div class="view" data-view="security" id="v-security">
 <!-- ============ SECURITY ============ -->
 <section class="band security" id="security">
   <div class="wrap">
@@ -989,6 +1109,8 @@
   </div>
 </section>
 
+</div>
+<div class="view" data-view="plans" id="v-plans">
 <!-- ============ PLANS ============ -->
 <section class="band plans" id="plans">
   <div class="wrap">
@@ -1004,6 +1126,30 @@
   </div>
 </section>
 
+</div>
+<div class="view" data-view="contact" id="v-contact">
+<!-- ============ CONTACT ============ -->
+<section class="band contact" id="contact">
+  <div class="wrap">
+    <div class="band-head center reveal">
+      <span class="eyebrow">Get in touch</span>
+      <h2>Talk to us.</h2>
+      <p>Message us on WhatsApp or send an email — we’ll walk you through StateGen and get your agency set up.</p>
+    </div>
+    <div class="cxt-wrap reveal d1">
+      <a class="cxt-card" href="https://wa.me/96170762304" target="_blank" rel="noopener">
+        <span class="cxt-ic wa"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M.057 24l1.687-6.163a11.867 11.867 0 01-1.587-5.945C.16 5.335 5.495 0 12.05 0a11.82 11.82 0 018.413 3.488 11.82 11.82 0 013.48 8.414c-.003 6.557-5.338 11.892-11.893 11.892a11.9 11.9 0 01-5.688-1.448L.057 24zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884a9.86 9.86 0 001.517 5.26l-.999 3.648 3.971-.999zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.52.151-.174.2-.298.3-.497.099-.198.05-.372-.025-.521-.075-.149-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/></svg></span><h3>WhatsApp</h3><span class="cxt-sub">Chat with us now</span><div class="cxt-val">+961 70 762 304</div>
+      </a>
+      <a class="cxt-card" href="https://wa.me/96181056376" target="_blank" rel="noopener">
+        <span class="cxt-ic wa"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M.057 24l1.687-6.163a11.867 11.867 0 01-1.587-5.945C.16 5.335 5.495 0 12.05 0a11.82 11.82 0 018.413 3.488 11.82 11.82 0 013.48 8.414c-.003 6.557-5.338 11.892-11.893 11.892a11.9 11.9 0 01-5.688-1.448L.057 24zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884a9.86 9.86 0 001.517 5.26l-.999 3.648 3.971-.999zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.52.151-.174.2-.298.3-.497.099-.198.05-.372-.025-.521-.075-.149-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/></svg></span><h3>WhatsApp</h3><span class="cxt-sub">Second line</span><div class="cxt-val">+961 81 056 376</div>
+      </a>
+      <a class="cxt-card" href="mailto:stategen0@gmail.com">
+        <span class="cxt-ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></span><h3>Email</h3><span class="cxt-sub">We reply the same day</span><div class="cxt-val">stategen0@gmail.com</div>
+      </a>
+    </div>
+  </div>
+</section>
+
 <!-- ============ CTA ============ -->
 <section class="cta">
   <div class="wrap">
@@ -1011,11 +1157,26 @@
     <p>Register today, get activated, approve your team — and run every deal from one place.</p>
     <div class="hero-cta">
       <a class="btn btn-lg btn-on-dark" href="https://stategen.app/signup/company" target="_blank" rel="noopener">Register your agency →</a>
-      <a class="btn btn-lg btn-outline-dark" href="#contact">Contact us</a>
+      <a class="btn btn-lg btn-outline-dark" href="#product">Replay the tour</a>
     </div>
     <p class="hero-note">Agents can join at <a href="https://stategen.app/signup/agent" target="_blank" rel="noopener">signup/agent</a> — your manager approves you in.</p>
   </div>
 </section>
+
+</div><!-- /view contact -->
+<!-- section rail -->
+<div class="section-rail" id="sectionRail">
+  <div class="rail-inner">
+    <button class="rail-btn prev" id="railPrev" type="button"><span><span class="rb-dir">← Back</span><span class="rb-lbl" id="railPrevLbl"></span></span></button>
+    <div class="rail-dots" id="railDots"></div>
+    <button class="rail-btn next" id="railNext" type="button"><span><span class="rb-dir">Next →</span><span class="rb-lbl" id="railNextLbl"></span></span></button>
+    <div class="rail-ctas">
+      <a class="btn btn-nav-ghost" data-go="contact" href="#contact">Contact us</a>
+      <a class="btn btn-nav-primary" href="https://stategen.app/signup/company" target="_blank" rel="noopener">Register your agency →</a>
+    </div>
+  </div>
+</div>
+</main>
 
 <!-- ============ FOOTER ============ -->
 <footer class="foot">
@@ -1025,8 +1186,8 @@
       <p>The CRM built for real estate agencies. Matching, pipeline and follow-ups in one shared workspace.</p>
     </div>
     <div class="foot-links">
-      <div class="foot-col"><h6>Product</h6><a href="#product">Overview</a><a href="#features">Features</a><a href="#contact">Contact</a><a href="#plans">Plans</a></div>
-      <div class="foot-col"><h6>Get started</h6><a href="https://stategen.app/signup/company" target="_blank" rel="noopener">Register agency ↗</a><a href="https://stategen.app/signup/agent" target="_blank" rel="noopener">Agent sign up ↗</a><a href="#contact">Contact</a></div>
+      <div class="foot-col"><h6>Product</h6><a href="#product">Overview</a><a href="#features">Features</a><a href="#how">How it works</a><a href="#plans">Plans</a></div>
+      <div class="foot-col"><h6>Get started</h6><a href="https://stategen.app/signup/company" target="_blank" rel="noopener">Register agency ↗</a><a href="https://stategen.app/signup/agent" target="_blank" rel="noopener">Agent sign up ↗</a><a href="#how">How it works</a></div>
     </div>
   </div>
   <div class="wrap foot-bottom"><span>© 2026 StateGen. Built for real estate professionals.</span><span>stategen.app</span></div>
@@ -1598,12 +1759,12 @@
     var cring = document.createElement("div"); cring.className = "cursor-ring";
     document.body.appendChild(cdot); document.body.appendChild(cring);
     var mx = window.innerWidth / 2, my = window.innerHeight / 2, rx = mx, ry = my;
-    var hoverSel = 'a, button, select, input, label, .deal, .chip, .tab, .feat, .day:not(.empty), [role="button"]';
+    var hoverSel = 'a, button, select, input, label, .deal, .chip, .tab, .feat, .day:not(.empty), [role="button"], .cslider';
     document.addEventListener("mousemove", function (e) {
       mx = e.clientX; my = e.clientY;
       document.body.classList.add("cursor-on");
       cdot.style.transform = "translate(" + mx + "px," + my + "px) translate(-50%,-50%)";
-      cring.classList.toggle("hover", !!(e.target.closest && e.target.closest(hoverSel)));
+      var _hv = !!(e.target.closest && e.target.closest(hoverSel)); cring.classList.toggle("hover", _hv); cdot.classList.toggle("hover", _hv);
     }, { passive: true });
     document.addEventListener("mousedown", function () { cring.classList.add("down"); });
     document.addEventListener("mouseup", function () { cring.classList.remove("down"); });
@@ -1628,5 +1789,143 @@
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && cbMenu.classList.contains("open")) cbClose(); });
     $$("#cbMenu a").forEach(function (a) { a.addEventListener("click", function () { cbClose(); }); });
   }
+})();
+</script>
+
+
+<script>
+(function () {
+  var views = [
+    { id: "overview", label: "Overview" },
+    { id: "product",  label: "Product" },
+    { id: "features", label: "Features" },
+    { id: "how",      label: "How it works" },
+    { id: "security", label: "Security" },
+    { id: "plans",    label: "Plans" },
+    { id: "contact",  label: "Contact" }
+  ];
+  var hashMap = { "#top": "overview", "#product": "product", "#features": "features", "#how": "how", "#security": "security", "#plans": "plans", "#contact": "contact" };
+  var host = document.getElementById("viewHost");
+  if (!host) return;
+  function q(s, c) { return (c || document).querySelector(s); }
+  function qa(s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); }
+  function idxOf(id) { for (var i = 0; i < views.length; i++) if (views[i].id === id) return i; return 0; }
+
+  function updateRail(i) {
+    var prev = views[i - 1], next = views[i + 1];
+    var pv = q("#railPrev"), nx = q("#railNext");
+    if (pv) { if (prev) { pv.style.visibility = "visible"; q("#railPrevLbl").textContent = prev.label; pv.setAttribute("data-go", prev.id); } else { pv.style.visibility = "hidden"; } }
+    if (nx) { if (next) { nx.style.visibility = "visible"; q("#railNextLbl").textContent = next.label; nx.setAttribute("data-go", next.id); } else { nx.style.visibility = "hidden"; } }
+    var dots = q("#railDots");
+    if (dots) {
+      dots.innerHTML = "";
+      views.forEach(function (v, j) {
+        var d = document.createElement("span");
+        d.className = "rail-dot" + (j === i ? " on" : "");
+        d.title = v.label; d.setAttribute("data-go", v.id);
+        dots.appendChild(d);
+      });
+    }
+  }
+
+  function show(id, animate) {
+    var i = idxOf(id); id = views[i].id;
+    qa(".view", host).forEach(function (v) { v.classList.toggle("active", v.getAttribute("data-view") === id); });
+    qa(".dash-tab, .sd-item").forEach(function (t) { t.classList.toggle("active", t.getAttribute("data-go") === id); });
+    var active = document.getElementById("v-" + id);
+    if (active) qa(".reveal", active).forEach(function (el) { el.classList.add("in"); });
+    updateRail(i);
+    try { window.scrollTo({ top: 0, behavior: animate ? "smooth" : "auto" }); } catch (e) { window.scrollTo(0, 0); }
+    try { history.replaceState(null, "", id === "overview" ? (location.pathname + location.search) : ("#" + id)); } catch (e) {}
+  }
+
+  document.addEventListener("click", function (e) {
+    var t = e.target;
+    var go = t && t.closest ? t.closest("[data-go]") : null;
+    if (go) { e.preventDefault(); show(go.getAttribute("data-go"), true); return; }
+    var a = t && t.closest ? t.closest('a[href^="#"]') : null;
+    if (a) { var h = a.getAttribute("href"); if (hashMap[h]) { e.preventDefault(); show(hashMap[h], true); } }
+  });
+
+  // ----- drawer (opened by the top-bar burger) -----
+  var launch = document.getElementById("navBurger");
+  var drawer = document.getElementById("sideDrawer");
+  var backdrop = document.getElementById("sideBackdrop");
+  function closeDrawer() { document.body.classList.remove("drawer-open"); if (launch) launch.setAttribute("aria-expanded", "false"); }
+  function toggleDrawer() { var open = document.body.classList.toggle("drawer-open"); if (launch) launch.setAttribute("aria-expanded", open ? "true" : "false"); }
+  if (launch) launch.addEventListener("click", function (e) { e.stopPropagation(); toggleDrawer(); });
+  if (backdrop) backdrop.addEventListener("click", closeDrawer);
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeDrawer(); });
+  if (drawer) drawer.addEventListener("click", function (e) { if (e.target.closest && e.target.closest("[data-go], a[href^='#']")) closeDrawer(); });
+
+  // ----- condense the top bar on scroll (logo + burger stay) -----
+  var navEl = document.getElementById("nav");
+  function syncMin() { if (navEl) navEl.classList.toggle("min", window.scrollY > 48); }
+  window.addEventListener("scroll", syncMin, { passive: true });
+  syncMin();
+
+  // ----- custom sliders: swap native range inputs for div sliders (kills the native drag-hand) -----
+  (function () {
+    var nativeDesc = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
+    function build(input) {
+      if (!input || input.getAttribute("data-cs") === "1") return;
+      input.setAttribute("data-cs", "1");
+      var min = parseFloat(input.min); if (isNaN(min)) min = 0;
+      var max = parseFloat(input.max); if (isNaN(max)) max = 100;
+      var step = parseFloat(input.step); if (isNaN(step) || step <= 0) step = 1;
+      var box = document.createElement("div");
+      box.className = "cslider"; box.tabIndex = 0; box.setAttribute("role", "slider");
+      box.setAttribute("aria-valuemin", String(min)); box.setAttribute("aria-valuemax", String(max));
+      var lbl = input.getAttribute("aria-label"); if (lbl) box.setAttribute("aria-label", lbl);
+      box.innerHTML = '<div class="cs-track"><div class="cs-fill"></div><div class="cs-thumb"></div></div>';
+      input.style.display = "none";
+      input.parentNode.insertBefore(box, input.nextSibling);
+      var track = box.querySelector(".cs-track"), fill = box.querySelector(".cs-fill"), thumb = box.querySelector(".cs-thumb");
+      function val() { var v = parseFloat(input.value); return isNaN(v) ? min : v; }
+      function render() {
+        var pct = (val() - min) / (max - min); if (isNaN(pct)) pct = 0; pct = Math.max(0, Math.min(1, pct));
+        var pos = "calc(9px + " + pct + " * (100% - 18px))";
+        thumb.style.left = pos; fill.style.width = pos;
+        box.setAttribute("aria-valuenow", input.value);
+      }
+      // reflect programmatic value changes (e.g. clicking a persona chip) onto the slider
+      Object.defineProperty(input, "value", {
+        configurable: true,
+        get: function () { return nativeDesc.get.call(this); },
+        set: function (v) { nativeDesc.set.call(this, v); render(); }
+      });
+      function apply(v) {
+        v = Math.round((v - min) / step) * step + min;
+        v = Math.max(min, Math.min(max, v));
+        var s = String(v);
+        if (s !== input.value) { input.value = s; input.dispatchEvent(new Event("input", { bubbles: true })); }
+      }
+      function fromX(cx) {
+        var r = track.getBoundingClientRect(), usable = r.width - 18;
+        var pct = usable > 0 ? (cx - r.left - 9) / usable : 0;
+        apply(min + Math.max(0, Math.min(1, pct)) * (max - min));
+      }
+      var dragging = false;
+      // preventDefault() on the drag stops the compatibility mousemove the custom
+      // cursor rides on, so re-emit one on the slider to keep the dot/ring moving (and orange).
+      function pokeCursor(e) { box.dispatchEvent(new MouseEvent("mousemove", { clientX: e.clientX, clientY: e.clientY, bubbles: true })); }
+      box.addEventListener("pointerdown", function (e) { dragging = true; try { box.setPointerCapture(e.pointerId); } catch (x) {} fromX(e.clientX); pokeCursor(e); e.preventDefault(); });
+      box.addEventListener("pointermove", function (e) { if (dragging) { fromX(e.clientX); pokeCursor(e); } });
+      box.addEventListener("pointerup", function () { dragging = false; });
+      box.addEventListener("pointercancel", function () { dragging = false; });
+      box.addEventListener("keydown", function (e) {
+        if (e.key === "ArrowLeft" || e.key === "ArrowDown") { apply(val() - step); e.preventDefault(); }
+        else if (e.key === "ArrowRight" || e.key === "ArrowUp") { apply(val() + step); e.preventDefault(); }
+        else if (e.key === "Home") { apply(min); e.preventDefault(); }
+        else if (e.key === "End") { apply(max); e.preventDefault(); }
+      });
+      render();
+    }
+    Array.prototype.forEach.call(document.querySelectorAll('input[type="range"]'), build);
+  })();
+
+  show(hashMap[location.hash] || "overview", false);
+  // each view starts at its own top; defeat any native #hash jump on (re)load
+  window.addEventListener("load", function () { window.scrollTo(0, 0); });
 })();
 </script>
